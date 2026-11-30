@@ -1,5 +1,11 @@
 # Pet Finder
 
+## Guia de uso
+
+O manual ilustrado reúne os passos para adotantes e ONGs na versão acadêmica.
+Consulte o [guia em Markdown](docs/guia-de-uso.md) ou baixe o
+[Guia de Uso em PDF](docs/Guia_de_Uso_Pet_Finder.pdf).
+
 ## Versão acadêmica para apresentação
 
 O [histórico do OpenSpec](docs/openspec-history.md) registra as oito changes
