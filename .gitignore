@@ -6,3 +6,13 @@ __pycache__/
 .web
 .venv/
 profile.yaml
+.env
+.env.*
+!.env.example
+.xano/credentials.yaml
+.demo-secrets.json
+ACESSOS_DEMONSTRACAO.md
+.local-pet-photos/
+/staging/admin-snapshot-*/
+/backups/
+/tmp????????/

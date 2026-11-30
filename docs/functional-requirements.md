@@ -1,5 +1,18 @@
 # Requisitos funcionais — RF-01 a RF-10
 
+Evidência recente: o responsável confirmou a comparação do quiz e a exibição de
+um pet disponível no catálogo. A alternativa local de foto aguarda validação
+após reinício; a sondagem Xano retornou acesso negado. A listagem de solicitações retornou HTTP 500 e a
+jornada de chat não foi validada. Isso não conclui RF-05, RF-08 ou RF-10.
+
+Atualização: [plano de finalização](execution-plan.md) e [registro de entrega](finalization-progress.md)
+distinguem implementações locais preparadas de backend publicado. GET perfil está
+integrado; PATCH e leituras B/persistência C estão publicados sob gates funcionais.
+Clientes/interfaces de pets, ONGs, quiz, solicitações, chat, notificações e dashboard
+existem localmente; isso não comprova operação ponta a ponta. Ver a
+[revisão atual](functional-validation-followup-20261126.md). As descrições históricas
+abaixo conservam seus limites, sem substituir a evidência de publicação e testes.
+
 Catálogo de requisitos com integração **futura**. Uma interface demonstrativa não representa implementação operacional. RF-06 possui somente interface/navegação parcial na Etapa 21; RF-03/RF-07 possuem prévias visuais parciais na Etapa 23.2. Seus contratos operacionais permanecem pendentes. Ver [estado](project-status.md), [roadmap](roadmap.md) e [arquitetura](architecture.md).
 
 Regras transversais: autenticação e autorização no servidor; `account_type` autenticado, sem usar `role` como substituto; minimização de dados; nenhum token/documento/senha em logs; consentimento para divulgação; estados de erro/vazio claros. Definir contratos e modelo físico antes de criar tabelas/endpoints. Não presumir a existência de recursos Xano futuros.
@@ -103,6 +116,13 @@ Regras transversais: autenticação e autorização no servidor; `account_type` 
 - **Dependências:** RF-08, modelo de solicitação/status, endpoints de criação/leitura/transição e autorização a definir.
 - **Critérios de aceitação:** solicitação associa corretamente as partes; cada parte acompanha apenas o autorizado; transição inválida rejeitada; terceiro não acessa; duplicidade/disponibilidade seguem regra aprovada.
 - **Status:** futuro; não há fluxo operacional nem novas tabelas/endpoints implementados.
+
+## RF candidato — simplificação convencional
+
+RF-S01: perfil institucional convencional mantém owner_id derivado da autenticação e uma única linha por ONG.
+RF-S02: PATCH comum de pet altera somente atributos comuns permitidos e nunca proprietário, status crítico ou adoção.
+RF-S03: novo pet nasce PAUSADO e disponibilidade/conclusão exigem operação crítica autorizada e atômica.
+RF-S04: GET legados permanecem compatíveis durante a transição; a convenção não habilita dual-write nem publicação automática.
 
 ## Planejamento OpenSpec
 

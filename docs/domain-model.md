@@ -1,5 +1,9 @@
 # Domain Model — Pet Finder
 
+Uma fotografia pode representar um pet; sua associação deve respeitar a ONG
+responsável. A alternativa local para uma foto por pet está em validação; ela
+não prova persistência no Xano nem funcionamento em múltiplos servidores.
+
 ## 1. Visão geral do domínio
 
 O Pet Finder possui como domínio principal a adoção responsável de animais.
@@ -217,7 +221,7 @@ Novos conceitos, atributos conceituais ou relacionamentos poderão ser adicionad
 
 Alterações relevantes no domínio deverão ser analisadas antes de sua implementação.
 
-## 11. Comunicação e consentimento — conceitos futuros
+#-# 11. Comunicação e consentimento — conceitos futuros
 
 No vocabulário de produto, a conta pode ser ADOTANTE ou ONG. O conceito de Usuário interessado em adoção deste documento corresponde ao ADOTANTE; isso não exige tabelas separadas por perfil. O schema físico atual e os contratos estão em [arquitetura](architecture.md) e [referência Xano](xano-authentication-setup.md).
 
@@ -228,3 +232,7 @@ A **Visibilidade consentida** representa a autorização do adotante para compar
 A busca direta de pets por filtros independe do quiz. Um match é uma recomendação futura, não aprovação de adoção nem algoritmo existente. Solicitações devem preservar a identificação das partes e status mesmo quando os detalhes do modelo físico forem definidos posteriormente.
 
 Detalhes e critérios permanecem centralizados em [RF-01 a RF-10](functional-requirements.md); consulte [estado](project-status.md) para distinguir conceitos de código operacional.
+
+## Perfil institucional convencional — estado físico seletivo
+
+A tabela remota `ngo_public_profile` foi criada no workspace 151970/v1 como recurso aditivo (ID 918801). Ela representa uma única projeção pública por ONG, vinculada pelo `owner_id` único ao usuário. A existência da tabela não significa que os endpoints estejam publicados nem que houve migração dos perfis legados.

@@ -159,3 +159,19 @@ Chats reutiliza heading, espaçamento `5` e estado vazio existentes: fundo branc
 Pets/ONGs recebem somente textos de recursos futuros, sem filtros operacionais. Na Etapa 23.2, Configurações usa cards brancos com raio `1.2rem` e borda `#E5E7EB` já presentes na Home, inputs com raio `0.85rem`/altura `3.15rem`, avisos lilás e heading existente. Os campos são somente leitura, com labels associados; áreas de texto permitem apenas redimensionamento vertical e exibem limites propostos. Grade de uma coluna em telas estreitas e duas a partir de `48em`, com colunas `minmax(0, 1fr)` e largura mínima zero. Consentimentos desligados e desabilitados; nenhum botão salvar. Sem novos tokens visuais. Compilação e inspeção estrutural não substituem inspeção visual desktop/tablet/mobile; observações de navegador registradas acima pertencem ao levantamento anterior.
 
 Referências Reflex consultadas para composição condicional e responsividade: [cond](https://reflex.dev/docs/library/dynamic-rendering/cond/) e [responsive](https://reflex.dev/docs/styling/responsive/). O comportamento foi também conferido na versão instalada pelo compile local.
+
+## Atualização visual urgente — tema claro global
+
+Em 27/11/2026 foi corrigido o contraste geral de toda a plataforma. O tema Radix é configurado em `rx.plugins.RadixThemesPlugin(theme=rx.theme(...))` com `color_mode="light"`, evitando herança automática do modo escuro do navegador/sistema. O CSS compartilhado está em `assets/petfinder-theme.css` e centraliza os seguintes tokens:
+
+- Fundo: `#F5F3FF`.
+- Cards e controles: `#FFFFFF`.
+- Texto principal: `#1F2937`.
+- Texto secundário: `#64748B`.
+- Rótulos: `#374151`.
+- Placeholder: `#6B7280`.
+- Borda: `#CBD5E1`.
+- Roxo principal/hover: `#7C3AED` / `#6D28D9`.
+- Erro/sucesso: `#B91C1C` / `#15803D`.
+
+O stylesheet cobre inputs, textareas, selects, checkbox, radios, labels, placeholders, botões sólidos, tabs, cards, tabelas, modais, foco, desabilitados e feedback. Componentes desabilitados continuam com fundo cinza claro e texto cinza identificável; não alteram feature flags ou disponibilidade funcional.

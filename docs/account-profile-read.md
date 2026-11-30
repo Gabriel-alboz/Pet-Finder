@@ -1,4 +1,14 @@
+> Estado vigente em 26/11/2026: matriz manual GET 23/23 aprovada pelo responsavel; leitura frontend ativa; PATCH 4138794 publicado seletivamente; edicao funcional ainda nao testada. 139 testes Python, sete OpenSpec, compile Reflex flags desligadas/ligadas e diff aprovados. Sintaxe: 35 XanoScripts do diretorio xano, dez candidatas staging e publicado/rollback validados. B-E nao publicados. Projeto nao finalizado. Consulte docs/backend-batches-finalization.md e docs/profile-edit-validation.md.
+
 # Consulta do próprio perfil — Etapa 23.3.2
+
+Atualização da Etapa 23.3.2.7: a publicação seletiva e correção `add → append`
+foram confirmadas na Etapa 23.3.2.4. O responsável informou os resultados
+funcionais e o falso positivo em phone nas etapas seguintes. A ferramenta local
+foi corrigida; a repetição final com ambas as contas permanece pendente. Ver
+[validação local e comando seguro](profile-validation.md). O texto abaixo preserva
+o contexto histórico da entrega originalmente local; não representa o estado remoto
+atual nem uma nova consulta Xano nesta etapa.
 
 **Implementação somente local, não publicada.** O arquivo `xano/api/authentication/account/profile_GET.xs` prepara GET `account/profile` no grupo Authentication existente. Não está integrado ao Reflex. Nenhum endpoint de autenticação ou schema foi modificado; não existe PATCH nesta entrega. RF-03/RF-07 permanecem parciais.
 
@@ -68,3 +78,8 @@ Publicação exige autorização específica e novo GET de metadados para confer
 - Testes funcionais controlados de auth, dados legados, headers, isolamento entre contas e falhas permanecem pendentes de ambiente/contas e autorização específicos. Não executá-los automaticamente contra live.
 
 Não foi feita integração Reflex; portanto sua prévia permanece somente leitura. Recuperação desta entrega é local e seletiva: remover/restaurar somente o novo endpoint, testes e documentos. O snapshot de definições não permite restaurar registros do banco.
+
+
+## Evidencia atual - 26/11/2026
+
+O responsavel confirmou a matriz final: 23 aprovados, zero reprovados, duas contas. A limitacao a respostas observadas permanece. Leitura frontend revisada e habilitada por padrao; expire/logout/troca e resposta obsoleta cobertos offline. Ver docs/profile-edit-validation.md para a edicao, que ainda exige teste de escrita autorizado. As referencias anteriores a matriz final pendente sao historicas.
