@@ -305,6 +305,10 @@ ajuste do temporizador, uma nova mensagem enviada pela ONG apareceu no
 navegador do adotante sem atualização manual.
 ## Congelamento acadêmico
 
+A revisão posterior do OpenSpec arquivou oito changes concluídas e
+sincronizou seis especificações principais. Cinco changes continuam ativas
+com os respectivos critérios pendentes. Consulte o [histórico do OpenSpec](openspec-history.md).
+
 A demonstração tem 38 pets cadastrados, 29 disponíveis, cinco ONGs e dois
 adotantes demonstrativos com login confirmado. Foram validados no navegador
 o chat antes da solicitação, o fluxo de envio e acompanhamento de

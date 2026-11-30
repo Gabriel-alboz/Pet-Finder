@@ -86,3 +86,10 @@ Institucional e pets convencionais publicados e lidos por readback administrativ
 3. Completar seed quando o limite 429 permitir, sem apagar registros existentes.
 4. Validar quiz e Match com dados reais.
 5. Executar recuperação de senha, upload e sessão durável separadamente.
+## Acompanhamento após a publicação acadêmica
+
+Os próximos trabalhos estão nas cinco changes ativas, com a classificação
+e os critérios pendentes no [histórico do OpenSpec](openspec-history.md).
+A conclusão da adoção depende de prova de integridade sob concorrência.
+O upload no cadastro, as fotos remotas no Xano e a atualização automática
+das solicitações entre sessões permanecem pendentes.

@@ -2,6 +2,10 @@
 
 ## Versão acadêmica para apresentação
 
+O [histórico do OpenSpec](docs/openspec-history.md) registra as oito changes
+arquivadas, as seis especificações principais sincronizadas e os cinco
+escopos ativos.
+
 O ambiente de demonstração tem **38 pets, 29 disponíveis**, cinco ONGs e dois
 adotantes demonstrativos com login confirmado. O navegador foi usado para
 validar o chat antes e depois da solicitação, o envio de solicitações, a

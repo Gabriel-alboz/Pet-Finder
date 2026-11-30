@@ -6,7 +6,7 @@ Demonstration records are managed using the authorized owner account and a verif
 
 ## What Changes
 
-Scope extracted from [complete-pet-finder](../complete-pet-finder/tasks.md).
+Scope extracted from [complete-pet-finder](../../complete-pet-finder/tasks.md).
 
 ## Capabilities
 

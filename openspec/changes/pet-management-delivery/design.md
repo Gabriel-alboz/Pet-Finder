@@ -2,4 +2,4 @@
 
 ## Decisions
 
-O backend deriva o propriet?rio da sess?o. O estoque pr?prio serve para confirmar mudan?as de disponibilidade.
+O backend deriva o proprietário da sessão. O estoque próprio serve para confirmar mudanças de disponibilidade.

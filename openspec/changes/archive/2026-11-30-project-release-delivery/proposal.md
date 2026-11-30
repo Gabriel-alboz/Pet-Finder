@@ -6,7 +6,7 @@ Release evidence and documentation reflect the verified state.
 
 ## What Changes
 
-Scope extracted from [complete-pet-finder](../complete-pet-finder/tasks.md).
+Scope extracted from [complete-pet-finder](../../complete-pet-finder/tasks.md).
 
 ## Capabilities
 

@@ -6,7 +6,7 @@ Adopters can contact the owning NGO from a pet before requesting adoption.
 
 ## What Changes
 
-Scope extracted from [complete-pet-finder](../complete-pet-finder/tasks.md).
+Scope extracted from [complete-pet-finder](../../complete-pet-finder/tasks.md).
 
 ## Capabilities
 
