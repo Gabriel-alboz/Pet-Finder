@@ -1,5 +1,5 @@
 # Contract fixtures preserve the original Xano export bytes.
-backups/**/*.xs whitespace=-blank-at-eol,-blank-at-eof
+backups/**/*.xs -text whitespace=-blank-at-eol,-blank-at-eof
 backups/xano-definitions/*-account-profile/** -text
 xano/table/user.xs -text
 xano/api/authentication/auth/login_POST.xs -text
