@@ -1,0 +1,181 @@
+:root {
+  color-scheme: light;
+  --pf-background: #F5F3FF;
+  --pf-surface: #FFFFFF;
+  --pf-text-primary: #1F2937;
+  --pf-text-secondary: #64748B;
+  --pf-text-label: #374151;
+  --pf-placeholder: #6B7280;
+  --pf-border: #CBD5E1;
+  --pf-primary: #7C3AED;
+  --pf-primary-hover: #6D28D9;
+  --pf-error: #B91C1C;
+  --pf-success: #15803D;
+}
+
+html,
+body,
+[data-radix-themes],
+.radix-themes {
+  color-scheme: light !important;
+  background: var(--pf-background) !important;
+  color: var(--pf-text-primary) !important;
+}
+
+body,
+p,
+span,
+label,
+small,
+strong,
+legend,
+li,
+td,
+th,
+dd,
+dt {
+  color: inherit;
+}
+
+input,
+textarea,
+select,
+[role="textbox"],
+.rt-TextFieldRoot,
+.rt-TextArea,
+.rt-SelectTrigger,
+.rt-TextFieldInput,
+.rt-TextAreaInput,
+.rt-SelectContent {
+  background: var(--pf-surface) !important;
+  color: var(--pf-text-primary) !important;
+  border-color: var(--pf-border) !important;
+  -webkit-text-fill-color: var(--pf-text-primary) !important;
+}
+
+input,
+textarea,
+select,
+.rt-TextFieldRoot,
+.rt-TextArea,
+.rt-SelectTrigger {
+  border: 1px solid var(--pf-border) !important;
+}
+
+input::placeholder,
+textarea::placeholder,
+.rt-TextFieldInput::placeholder,
+.rt-TextAreaInput::placeholder {
+  color: var(--pf-placeholder) !important;
+  -webkit-text-fill-color: var(--pf-placeholder) !important;
+  opacity: 1 !important;
+}
+
+input:focus,
+textarea:focus,
+select:focus,
+.rt-TextFieldRoot:focus-within,
+.rt-TextArea:focus,
+.rt-SelectTrigger:focus,
+.rt-SelectTrigger[data-state="open"] {
+  border-color: var(--pf-primary) !important;
+  outline: 2px solid rgba(124, 58, 237, 0.5) !important;
+  outline-offset: 2px !important;
+}
+
+input:disabled,
+textarea:disabled,
+select:disabled,
+button:disabled,
+.rt-TextFieldRoot[data-disabled],
+.rt-TextArea[data-disabled],
+.rt-SelectTrigger[data-disabled] {
+  background: #E5E7EB !important;
+  color: #64748B !important;
+  -webkit-text-fill-color: #64748B !important;
+  border-color: #CBD5E1 !important;
+  opacity: 1 !important;
+  cursor: not-allowed !important;
+}
+
+button,
+.rt-Button,
+.rt-BaseButton {
+  color: var(--pf-text-primary);
+}
+
+button.rt-variant-solid,
+.rt-Button.rt-variant-solid,
+.rt-BaseButton.rt-variant-solid {
+  background: var(--pf-primary) !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+
+button.rt-variant-solid:hover,
+.rt-Button.rt-variant-solid:hover,
+.rt-BaseButton.rt-variant-solid:hover {
+  background: var(--pf-primary-hover) !important;
+}
+
+button:disabled,
+button[disabled],
+.rt-Button:disabled,
+.rt-BaseButton:disabled {
+  background: #E5E7EB !important;
+  color: #64748B !important;
+  -webkit-text-fill-color: #64748B !important;
+  border: 1px solid #CBD5E1 !important;
+  box-shadow: none !important;
+}
+
+label,
+.rt-Text,
+.rt-Heading,
+.rt-label {
+  color: var(--pf-text-label) !important;
+}
+
+.rt-CheckboxRoot,
+.rt-RadioGroupItem {
+  background: var(--pf-surface) !important;
+  border: 1px solid var(--pf-border) !important;
+  color: var(--pf-primary) !important;
+}
+
+.rt-TabsTrigger,
+.rt-TabsList {
+  background: var(--pf-surface);
+  color: var(--pf-text-secondary);
+}
+
+.rt-TabsTrigger[data-state="active"] {
+  color: var(--pf-primary) !important;
+  border-color: var(--pf-primary) !important;
+}
+
+.rt-Card,
+.rt-DialogContent,
+.rt-PopoverContent,
+.rt-TableRoot {
+  background: var(--pf-surface) !important;
+  color: var(--pf-text-primary) !important;
+  border-color: var(--pf-border) !important;
+}
+
+.rt-TableRow:hover {
+  background: #F5F3FF !important;
+}
+
+.rt-CalloutRoot,
+[role="alert"] {
+  color: var(--pf-error) !important;
+}
+
+[role="status"] {
+  color: var(--pf-success) !important;
+}
+
+.rt-DialogOverlay {
+  background: rgba(31, 41, 55, 0.45) !important;
+}

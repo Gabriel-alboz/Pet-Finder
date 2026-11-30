@@ -6,6 +6,25 @@ Consultar exclusivamente o próprio perfil autenticado por meio de uma projeçã
 
 ## ADDED Requirements
 
+### Requirement: Contextual local security validation
+A ferramenta local SHALL separar estrutura JSON, allowlist, máscaras, padrões
+documentais e formato do telefone. Somente `$.data.phone` SHALL aceitar texto
+vazio legado ou 10/11 dígitos ASCII sem sinalizá-lo automaticamente como CPF.
+Outros textos SHALL continuar sob detecção conservadora de documentos brutos.
+O relatório SHALL excluir valores pessoais e nomes de chaves desconhecidas.
+
+#### Scenario: Brazilian phone without false positive
+- **WHEN** ADOTANTE ou ONG retorna telefone normalizado com 10 ou 11 dígitos
+- **THEN** o telefone passa na categoria própria sem falso positivo documental
+
+#### Scenario: Raw document in free text
+- **WHEN** descrição ou outro texto livre contém padrão de CPF/CNPJ bruto
+- **THEN** a ferramenta reprova por padrão documental e informa somente caminho seguro
+
+#### Scenario: Final functional verification pending
+- **WHEN** os testes sintéticos locais passam
+- **THEN** a repetição manual com ambas as contas continua pendente sem liberar a Etapa 23.4
+
 ### Requirement: Authenticated ownership
 O endpoint SHALL exigir autenticação válida, obter a conta pelo contexto autenticado e não aceitar identidade de proprietário como entrada. Conta ausente SHALL receber erro genérico notfound e tipo diferente de ADOTANTE/ONG SHALL receber accessdenied.
 

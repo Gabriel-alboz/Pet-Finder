@@ -31,6 +31,14 @@ class XanoUnclassifiedAccount(XanoAuthError):
     """The backend has not assigned a supported account type."""
 
 
+class XanoCapacityError(XanoServiceUnavailable):
+    """Only fixed local messages; never copy untrusted response text to the UI."""
+    def __init__(self, kind="pet"):
+        self.kind = kind if kind in {"pet", "message"} else "pet"
+        super().__init__("Esta conversa atingiu o limite de mensagens." if self.kind == "message" else
+                         "Este animal atingiu o limite de novas alterações. Você pode arquivá-lo e acompanhar as solicitações existentes.")
+
+
 @dataclass(frozen=True)
 class AuthenticatedUser:
     user_id: int
@@ -71,7 +79,7 @@ async def _auth_json(
     method: str,
     endpoint: str,
     *,
-    payload: dict[str, str] | None = None,
+    payload: dict[str, object] | None = None,
     token: str = "",
 ) -> dict:
     # Never log the payload, headers, response body, or raw HTTP exceptions.
@@ -91,10 +99,20 @@ async def _auth_json(
 
     if endpoint == "auth/login" and response.status_code in (400, 401, 403):
         raise XanoCredentialsError("E-mail ou senha inválidos.")
-    if endpoint == "auth/me" and response.status_code in (401, 403):
+    if endpoint != "auth/login" and token and response.status_code in (401, 403):
         raise XanoSessionExpired("Sua sessão expirou. Entre novamente.")
     if response.status_code == 429:
         raise XanoServiceUnavailable("Muitas tentativas. Aguarde um pouco e tente novamente.")
+    if response.status_code == 400 and endpoint != "auth/login":
+        try:
+            failure = response.json()
+        except ValueError:
+            failure = None
+        message = failure.get("message") if isinstance(failure, dict) else None
+        capacity = {"Conversa atingiu o limite de mensagens.": "message",
+                    "Limite de novas alteracoes atingido; solicitacoes existentes continuam disponiveis.": "pet"}
+        if isinstance(message, str) and message in capacity:
+            raise XanoCapacityError(capacity[message])
     if not response.is_success:
         raise XanoServiceUnavailable("O serviço de acesso está indisponível. Tente novamente.")
     try:
@@ -163,24 +181,25 @@ async def create_account(payload: dict[str, str]) -> None:
     The returned signup token is deliberately discarded. Registration does not
     establish a session; users continue through the separate login flow.
     """
-    base_url = os.getenv("XANO_API_BASE_URL", "").strip()
-    if not base_url:
+    try:
+        base_url = _auth_base_url()
+    except XanoServiceUnavailable:
         raise XanoSignupError(
             "O cadastro ainda não está conectado ao ambiente do Xano. Tente novamente mais tarde."
-        )
+        ) from None
 
     url = urljoin(base_url.rstrip("/") + "/", "auth/signup")
     try:
         async with httpx.AsyncClient(timeout=httpx.Timeout(10.0)) as client:
             response = await client.post(url, json=payload)
-    except httpx.TimeoutException as exc:
+    except httpx.TimeoutException:
         raise XanoSignupError(
             "O serviço demorou para responder. Verifique sua conexão e tente novamente."
-        ) from exc
-    except httpx.RequestError as exc:
+        ) from None
+    except httpx.RequestError:
         raise XanoSignupError(
             "Não foi possível conectar ao serviço de cadastro. Tente novamente."
-        ) from exc
+        ) from None
 
     if response.is_success:
         try:

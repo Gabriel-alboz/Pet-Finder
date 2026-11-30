@@ -1,0 +1,19 @@
+[
+  {"kind":"ADOTANTE","mode":"valid","overrides":{},"expected":"accept"},
+  {"kind":"ONG","mode":"valid","overrides":{},"expected":"accept"},
+  {"kind":"ADOTANTE","mode":"omitted","omit":["description"],"expected":"accept"},
+  {"kind":"ONG","mode":"omitted","omit":["about_me","adoption_preferences"],"expected":"accept"},
+  {"kind":"ADOTANTE","mode":"null","overrides":{"description":null},"expected":"accept"},
+  {"kind":"ONG","mode":"null","overrides":{"about_me":null,"adoption_preferences":null},"expected":"accept"},
+  {"kind":"ADOTANTE","mode":"null","overrides":{"about_me":null},"expected":"reject"},
+  {"kind":"ADOTANTE","mode":"null","overrides":{"adoption_preferences":null},"expected":"reject"},
+  {"kind":"ONG","mode":"null","overrides":{"description":null},"expected":"reject"},
+  {"kind":"ADOTANTE","mode":"omitted","omit":["about_me"],"expected":"reject"},
+  {"kind":"ADOTANTE","mode":"omitted","omit":["adoption_preferences"],"expected":"reject"},
+  {"kind":"ONG","mode":"omitted","omit":["description"],"expected":"reject"},
+  {"kind":"ADOTANTE","mode":"empty","overrides":{"about_me":""},"expected":"accept"},
+  {"kind":"ONG","mode":"empty","overrides":{"description":""},"expected":"reject"},
+  {"kind":"ADOTANTE","mode":"incompatible","overrides":{"description":"Synthetic incompatible"},"expected":"reject"},
+  {"kind":"ONG","mode":"incompatible","overrides":{"about_me":"Synthetic incompatible"},"expected":"reject"},
+  {"kind":"ONG","mode":"incompatible","overrides":{"adoption_preferences":{}},"expected":"reject"}
+]

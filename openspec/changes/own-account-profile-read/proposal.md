@@ -1,5 +1,14 @@
 # Proposal
 
+## Adendo autorizado — Etapa 23.3.2.7
+
+Corrigir somente a ferramenta local de validação: separar estrutura, allowlist,
+máscaras, padrões documentais e telefone. Preservar o script anterior como referência,
+adicionar regressões sintéticas e preparar a repetição manual para as duas contas.
+Nenhuma mudança no contrato, Xano, dados ou frontend. O responsável confirmou
+falso positivo exclusivamente em `$.data.phone`; a validação funcional final ainda
+é pendente e não libera a Etapa 23.4.
+
 ## Why
 
 Configurações ainda não consulta o perfil completo. A Etapa 23.3.2 prepara uma consulta privada segura em XanoScript local, sem publicar nem alterar a autenticação existente.

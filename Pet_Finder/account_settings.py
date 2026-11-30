@@ -98,7 +98,7 @@ def _security() -> rx.Component:
         rx.text("Alteração de senha e atualização de e-mail estarão disponíveis em uma próxima etapa, com validação de segurança.", color="#6B7280"),
         rx.text("A sessão atual é temporária. Você pode precisar entrar novamente após recarregar a página ou reiniciar o aplicativo. Sair encerra o acesso neste aplicativo.", color="#6B7280"),
         rx.button(
-            "Sair", on_click=LoginState.logout, background="#7C3AED", color="#FFFFFF",
+            "Sair", on_click=getattr(LoginState, "logout_and_clear", LoginState.logout), background="#7C3AED", color="#FFFFFF",
             border_radius="0.8rem", _hover={"background": "#6D28D9"}, align_self="start",
         ),
     )

@@ -16,7 +16,7 @@ BRAZIL_UFS = {
 
 
 def _digits(value: str) -> str:
-    return re.sub(r"\D", "", value)
+    return re.sub(r"[^0-9]", "", value)
 
 
 def _format_birth_date(value: str) -> str:
@@ -66,8 +66,8 @@ class RegistrationState(rx.State):
     adopter_address: str = ""
     adopter_city: str = ""
     adopter_uf: str = ""
-    adopter_password: str = ""
-    adopter_password_confirmation: str = ""
+    _adopter_password: str = ""
+    _adopter_password_confirmation: str = ""
     ngo_name: str = ""
     ngo_email: str = ""
     ngo_phone: str = ""
@@ -76,8 +76,9 @@ class RegistrationState(rx.State):
     ngo_city: str = ""
     ngo_uf: str = ""
     ngo_description: str = ""
-    ngo_password: str = ""
-    ngo_password_confirmation: str = ""
+    _ngo_password: str = ""
+    _ngo_password_confirmation: str = ""
+    credential_generation: int = 0
     show_password: bool = False
     is_loading: bool = False
     error_message: str = ""
@@ -91,8 +92,8 @@ class RegistrationState(rx.State):
     def set_adopter_address(self, value: str): self.adopter_address = value
     def set_adopter_city(self, value: str): self.adopter_city = value
     def set_adopter_uf(self, value: str): self.adopter_uf = value
-    def set_adopter_password(self, value: str): self.adopter_password = value
-    def set_adopter_password_confirmation(self, value: str): self.adopter_password_confirmation = value
+    def set_adopter_password(self, value: str): self._adopter_password = value
+    def set_adopter_password_confirmation(self, value: str): self._adopter_password_confirmation = value
     def set_ngo_name(self, value: str): self.ngo_name = value
     def set_ngo_email(self, value: str): self.ngo_email = value
     def set_ngo_phone(self, value: str): self.ngo_phone = value
@@ -101,8 +102,8 @@ class RegistrationState(rx.State):
     def set_ngo_city(self, value: str): self.ngo_city = value
     def set_ngo_uf(self, value: str): self.ngo_uf = value
     def set_ngo_description(self, value: str): self.ngo_description = value
-    def set_ngo_password(self, value: str): self.ngo_password = value
-    def set_ngo_password_confirmation(self, value: str): self.ngo_password_confirmation = value
+    def set_ngo_password(self, value: str): self._ngo_password = value
+    def set_ngo_password_confirmation(self, value: str): self._ngo_password_confirmation = value
 
     def set_account_type(self, value: str | list[str]):
         if isinstance(value, list):
@@ -124,8 +125,8 @@ class RegistrationState(rx.State):
         if self.account_type == "ADOTANTE":
             name = self.adopter_name.strip()
             email = self.adopter_email.strip().lower()
-            password = self.adopter_password
-            confirmation = self.adopter_password_confirmation
+            password = self._adopter_password
+            confirmation = self._adopter_password_confirmation
             phone = _digits(self.adopter_phone)
             cpf = _digits(self.adopter_cpf)
             address = self.adopter_address.strip()
@@ -152,7 +153,7 @@ class RegistrationState(rx.State):
             except ValueError:
                 self.error_message = "Informe uma data válida no formato dia/mês/ano."
                 return
-            if len(password) < 8 or not re.search(r"[A-Za-zÀ-ÿ]", password) or not re.search(r"\d", password):
+            if len(password) < 8 or not re.search(r"[A-Za-z]", password) or not re.search(r"[0-9]", password):
                 self.error_message = "A senha deve ter ao menos 8 caracteres, uma letra e um número."
                 return
             if password != confirmation:
@@ -166,8 +167,8 @@ class RegistrationState(rx.State):
         else:
             name = self.ngo_name.strip()
             email = self.ngo_email.strip().lower()
-            password = self.ngo_password
-            confirmation = self.ngo_password_confirmation
+            password = self._ngo_password
+            confirmation = self._ngo_password_confirmation
             phone = _digits(self.ngo_phone)
             cnpj = _digits(self.ngo_cnpj)
             address = self.ngo_address.strip()
@@ -189,7 +190,7 @@ class RegistrationState(rx.State):
             if uf not in BRAZIL_UFS:
                 self.error_message = "Selecione uma UF válida."
                 return
-            if len(password) < 8 or not re.search(r"[A-Za-zÀ-ÿ]", password) or not re.search(r"\d", password):
+            if len(password) < 8 or not re.search(r"[A-Za-z]", password) or not re.search(r"[0-9]", password):
                 self.error_message = "A senha deve ter ao menos 8 caracteres, uma letra e um número."
                 return
             if password != confirmation:
@@ -211,12 +212,15 @@ class RegistrationState(rx.State):
             self.error_message = "Não foi possível concluir o cadastro agora. Tente novamente mais tarde."
         else:
             self.success_message = "Cadastro concluído. Agora você já pode entrar com seu e-mail e senha."
-            self.adopter_password = ""
-            self.adopter_password_confirmation = ""
-            self.ngo_password = ""
-            self.ngo_password_confirmation = ""
+            self._adopter_password = ""
+            self._adopter_password_confirmation = ""
+            self._ngo_password = ""
+            self._ngo_password_confirmation = ""
         finally:
             self.is_loading = False
+            self._adopter_password = self._adopter_password_confirmation = ""
+            self._ngo_password = self._ngo_password_confirmation = ""
+            self.credential_generation += 1
 
 
 def _field(label: str, value, setter, placeholder: str, *, type_: str = "text") -> rx.Component:
@@ -238,7 +242,8 @@ def _password_field(label: str, value, setter, placeholder: str) -> rx.Component
         rx.text(label, color="#374151", font_size="0.9rem", font_weight="600", margin_bottom="0.5rem"),
         rx.box(
             rx.input(
-                value=value, on_change=setter, placeholder=placeholder,
+                on_change=setter, placeholder=placeholder,
+                key=RegistrationState.credential_generation, auto_complete=False,
                 type_=rx.cond(RegistrationState.show_password, "text", "password"),
                 width="100%", height="3.15rem", padding_x="1rem", padding_right="3.75rem", color="#1F2937",
                 background="#FFFFFF", border="1px solid #D1D5DB", border_radius="0.85rem",
@@ -274,8 +279,8 @@ def _fields() -> rx.Component:
             _field("UF *", RegistrationState.adopter_uf, RegistrationState.set_adopter_uf, "SP"),
             width="100%", spacing="3", align="start",
         ),
-        _password_field("Senha *", RegistrationState.adopter_password, RegistrationState.set_adopter_password, "Mínimo de 8 caracteres"),
-        _password_field("Confirme a senha *", RegistrationState.adopter_password_confirmation, RegistrationState.set_adopter_password_confirmation, "Digite a senha novamente"),
+        _password_field("Senha *", None, RegistrationState.set_adopter_password, "Mínimo de 8 caracteres"),
+        _password_field("Confirme a senha *", None, RegistrationState.set_adopter_password_confirmation, "Digite a senha novamente"),
         width="100%", spacing="4",
     )
     ngo_fields = rx.vstack(
@@ -290,8 +295,8 @@ def _fields() -> rx.Component:
             width="100%", spacing="3", align="start",
         ),
         _field("Sobre a organização *", RegistrationState.ngo_description, RegistrationState.set_ngo_description, "Conte brevemente sobre o trabalho da ONG"),
-        _password_field("Senha *", RegistrationState.ngo_password, RegistrationState.set_ngo_password, "Mínimo de 8 caracteres"),
-        _password_field("Confirme a senha *", RegistrationState.ngo_password_confirmation, RegistrationState.set_ngo_password_confirmation, "Digite a senha novamente"),
+        _password_field("Senha *", None, RegistrationState.set_ngo_password, "Mínimo de 8 caracteres"),
+        _password_field("Confirme a senha *", None, RegistrationState.set_ngo_password_confirmation, "Digite a senha novamente"),
         width="100%", spacing="4",
     )
     return rx.cond(RegistrationState.account_type == "ADOTANTE", adopter_fields, ngo_fields)

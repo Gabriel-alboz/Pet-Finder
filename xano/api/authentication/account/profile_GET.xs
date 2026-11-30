@@ -13,7 +13,7 @@ query "account/profile" verb=GET {
     }
     util.set_header {
       value = "Vary: Authorization"
-      duplicates = "add"
+      duplicates = "append"
     }
 
     db.get user {

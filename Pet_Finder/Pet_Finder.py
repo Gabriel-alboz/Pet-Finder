@@ -1,8 +1,34 @@
 import reflex as rx
+from dataclasses import fields
+from reflex.istate.data import HeaderData
+from reflex.event import Event
+from reflex_base import constants
 
 from Pet_Finder.auth import LoginState
 from Pet_Finder.home import home_page
 from Pet_Finder.register import registration_page
+
+
+@rx.serializer(to=dict, overwrite=True)
+def browser_request_headers(headers: HeaderData) -> dict:
+    """Keep the router shape, but send no request header values to the browser.
+
+    Reflex 0.9.12 serializes these values by default. This application-level
+    extension changes output only; server-side request objects stay intact.
+    Empty all headers rather than trying to enumerate credential header names.
+    """
+    return {field.name: {} if field.name == "raw_headers" else "" for field in fields(headers)}
+
+
+@rx.serializer(to=dict, overwrite=True)
+def browser_chained_event(event: Event) -> dict:
+    """Prevent raw router headers returning in on-load/queued events as well."""
+    return {
+        "name": event.name,
+        "payload": event.payload,
+        "router_data": {key: value for key, value in event.router_data.items()
+                        if key in constants.route.ROUTER_DATA_INCLUDE},
+    }
 
 def login_page() -> rx.Component:
     return rx.box(
@@ -173,11 +199,12 @@ def login_page() -> rx.Component:
                                     "Mantenha-me conectado",
                                     checked=False,
                                     disabled=True,
-                                    title="Manter a sess?o entre acessos ainda n?o est? dispon?vel.",
+                                    title="Manter a sessão entre acessos ainda não está disponível.",
                                     color="#7C3AED",
                                     size="2",
                                 ).set(style=rx.Style({"color": "#374151"})),
-                                rx.link("Esqueci minha senha", href="#", color="#7C3AED", font_weight="600"),
+                                rx.button("Esqueci minha senha", type="button", on_click=LoginState.explain_password_recovery,
+                                          variant="ghost", color="#7C3AED", font_weight="600"),
                                 justify="between",
                                 width="100%",
                                 align="center",
@@ -343,8 +370,8 @@ def index() -> rx.Component:
     return login_page()
 
 
-app = rx.App()
-app.add_page(index, route="/")
-app.add_page(login_page, route="/login")
-app.add_page(registration_page, route="/register")
+app = rx.App(stylesheets=["/petfinder-theme.css"])
+app.add_page(index, route="/", on_load=LoginState.redirect_if_authenticated)
+app.add_page(login_page, route="/login", on_load=LoginState.redirect_if_authenticated)
+app.add_page(registration_page, route="/register", on_load=LoginState.redirect_if_authenticated)
 app.add_page(home_page, route="/home", on_load=LoginState.require_auth)

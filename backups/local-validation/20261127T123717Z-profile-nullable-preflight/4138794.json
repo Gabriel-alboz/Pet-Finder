@@ -1,0 +1,138 @@
+{
+  "id": 4138794,
+  "created_at": "2026-11-26 14:29:35+0000",
+  "updated_at": "2026-11-26 14:29:35+0000",
+  "name": "account/profile",
+  "description": "LOCAL CANDIDATE ONLY. Publication and write tests require explicit approval.",
+  "docs": "",
+  "guid": "e-Z387aX0ues0ifobRijWn-MIBU",
+  "auth": 897554,
+  "cache": {
+    "active": false,
+    "ttl": 3600,
+    "input": true,
+    "auth": true,
+    "datasource": true,
+    "ip": false,
+    "headers": [],
+    "env": []
+  },
+  "verb": "PATCH",
+  "input": [
+    {
+      "name": "name",
+      "type": "text",
+      "description": "",
+      "nullable": false,
+      "default": "",
+      "required": true,
+      "format": "",
+      "access": "public",
+      "style": "single",
+      "validators": {
+        "trim": true
+      }
+    },
+    {
+      "name": "phone",
+      "type": "text",
+      "description": "",
+      "nullable": false,
+      "default": "",
+      "required": true,
+      "format": "",
+      "access": "public",
+      "style": "single",
+      "validators": {
+        "trim": true
+      }
+    },
+    {
+      "name": "address",
+      "type": "text",
+      "description": "",
+      "nullable": false,
+      "default": "",
+      "required": true,
+      "format": "",
+      "access": "public",
+      "style": "single",
+      "validators": {
+        "trim": true
+      }
+    },
+    {
+      "name": "city",
+      "type": "text",
+      "description": "",
+      "nullable": false,
+      "default": "",
+      "required": true,
+      "format": "",
+      "access": "public",
+      "style": "single",
+      "validators": {
+        "trim": true
+      }
+    },
+    {
+      "name": "uf",
+      "type": "text",
+      "description": "",
+      "nullable": false,
+      "default": "",
+      "required": true,
+      "format": "",
+      "access": "public",
+      "style": "single",
+      "validators": {
+        "trim": true,
+        "upper": true
+      }
+    },
+    {
+      "name": "about_me",
+      "type": "text",
+      "description": "",
+      "nullable": false,
+      "default": "",
+      "required": false,
+      "format": "",
+      "access": "public",
+      "style": "single",
+      "validators": {
+        "trim": true
+      }
+    },
+    {
+      "name": "description",
+      "type": "text",
+      "description": "",
+      "nullable": false,
+      "default": "",
+      "required": false,
+      "format": "",
+      "access": "public",
+      "style": "single",
+      "validators": {
+        "trim": true
+      }
+    },
+    {
+      "name": "adoption_preferences",
+      "type": "json",
+      "description": "",
+      "nullable": false,
+      "default": "",
+      "required": false,
+      "access": "public",
+      "style": "single"
+    }
+  ],
+  "tag": [],
+  "draft_updated_at": null,
+  "xanoscript": {
+    "value": "// LOCAL CANDIDATE ONLY. Publication and write tests require explicit approval.\nquery \"account/profile\" verb=PATCH {\n  api_group = \"Authentication\"\n  auth = \"user\"\n\n  input {\n    text name filters=trim\n    text phone filters=trim\n    text address filters=trim\n    text city filters=trim\n    text uf filters=trim|upper\n    text about_me? filters=trim\n    text description? filters=trim\n    json adoption_preferences?\n  }\n\n  stack {\n    util.set_header {\n      value = \"Cache-Control: private, no-store\"\n      duplicates = \"replace\"\n    }\n  \n    util.set_header {\n      value = \"Vary: Authorization\"\n      duplicates = \"append\"\n    }\n  \n    db.get user {\n      field_name = \"id\"\n      field_value = $auth.id\n      output = [\"id\", \"account_type\", \"adopter_profile\", \"ngo_profile\"]\n    } as $owner\n  \n    precondition ($owner != null) {\n      error_type = \"notfound\"\n      error = \"Conta indisponivel.\"\n    }\n  \n    precondition ($owner.account_type === \"ADOTANTE\" || $owner.account_type === \"ONG\") {\n      error_type = \"accessdenied\"\n      error = \"Operacao nao autorizada.\"\n    }\n  \n    precondition (($input.name|strlen) > 0 && ($input.name|strlen) <= 200 && ($input.address|strlen) > 0 && ($input.address|strlen) <= 300 && ($input.city|strlen) > 0 && ($input.city|strlen) <= 120) {\n      error_type = \"inputerror\"\n      error = \"Confira os campos informados.\"\n    }\n  \n    precondition (\"/^[0-9]{10,11}$/\"|regex_matches:$input.phone) {\n      error_type = \"inputerror\"\n      error = \"Informe um telefone com DDD.\"\n    }\n  \n    var $ufs {\n      value = [\n        \"AC\"\n        \"AL\"\n        \"AP\"\n        \"AM\"\n        \"BA\"\n        \"CE\"\n        \"DF\"\n        \"ES\"\n        \"GO\"\n        \"MA\"\n        \"MT\"\n        \"MS\"\n        \"MG\"\n        \"PA\"\n        \"PB\"\n        \"PR\"\n        \"PE\"\n        \"PI\"\n        \"RJ\"\n        \"RN\"\n        \"RS\"\n        \"RO\"\n        \"RR\"\n        \"SC\"\n        \"SP\"\n        \"SE\"\n        \"TO\"\n      ]\n    }\n  \n    precondition ($ufs|some:$$ === $input.uf) {\n      error_type = \"inputerror\"\n      error = \"Informe uma UF valida.\"\n    }\n  \n    var $updates {\n      value = {\n        name   : $input.name\n        phone  : $input.phone\n        address: $input.address\n        city   : $input.city\n        uf     : $input.uf\n      }\n    }\n  \n    conditional {\n      if ($owner.account_type === \"ONG\") {\n        precondition ($input.about_me == null && $input.adoption_preferences == null) {\n          error_type = \"inputerror\"\n          error = \"Campos incompatíveis com a conta.\"\n        }\n      \n        precondition (($input.description|is_text) && ($input.description|strlen) > 0 && ($input.description|strlen) <= 2000) {\n          error_type = \"inputerror\"\n          error = \"Confira a descricao institucional.\"\n        }\n      \n        // Fail closed for malformed legacy JSON; never lose a stored identity document.\n        precondition (($owner.ngo_profile|is_object) && !($owner.ngo_profile|is_array)) {\n          error_type = \"inputerror\"\n          error = \"Perfil requer revisao administrativa.\"\n        }\n      \n        var.update $updates {\n          value = $updates\n            |set:\"ngo_profile\":($owner.ngo_profile\n              |set:\"description\":$input.description\n            )\n        }\n      }\n    \n      else {\n        precondition ($input.description == null && ($input.about_me|is_text) && ($input.about_me|strlen) <= 1000) {\n          error_type = \"inputerror\"\n          error = \"Confira a apresentacao pessoal.\"\n        }\n      \n        precondition (($owner.adopter_profile|is_object) && !($owner.adopter_profile|is_array)) {\n          error_type = \"inputerror\"\n          error = \"Perfil requer revisao administrativa.\"\n        }\n      \n        precondition (($input.adoption_preferences|is_object) && !($input.adoption_preferences|is_array)) {\n          error_type = \"inputerror\"\n          error = \"Confira as preferencias.\"\n        }\n      \n        var $p {\n          value = $input.adoption_preferences\n        }\n      \n        var $safe {\n          value = {\n            species       : []\n            sizes         : []\n            age_ranges    : []\n            preferred_sex : null\n            preferred_city: \"\"\n            preferred_uf  : \"\"\n            description   : \"\"\n          }\n        }\n      \n        foreach ([\"species\", \"sizes\", \"age_ranges\"]) {\n          each as $key {\n            var $items {\n              value = $p|get:$key:null\n            }\n          \n            precondition (($items|is_array) && ($items|count) <= 20) {\n              error_type = \"inputerror\"\n              error = \"Confira as listas de preferencias.\"\n            }\n          \n            foreach ($items) {\n              each as $item {\n                precondition (($item|is_text) && ($item|trim|strlen) > 0 && ($item|strlen) <= 50) {\n                  error_type = \"inputerror\"\n                  error = \"Confira os itens de preferencias.\"\n                }\n              }\n            }\n          \n            var.update $safe {\n              value = $safe\n                |set:$key:($items|map:($$|trim)|unique)\n            }\n          }\n        }\n      \n        var $sex {\n          value = $p|get:\"preferred_sex\":null\n        }\n      \n        var $pcity {\n          value = $p|get:\"preferred_city\":null\n        }\n      \n        var $puf {\n          value = $p|get:\"preferred_uf\":null\n        }\n      \n        var $pdescription {\n          value = $p|get:\"description\":null\n        }\n      \n        precondition ($sex == null || (($sex|is_text) && ($sex|strlen) <= 50)) {\n          error_type = \"inputerror\"\n          error = \"Confira a preferencia de sexo.\"\n        }\n      \n        precondition (($pcity|is_text) && ($pcity|strlen) <= 120 && ($pdescription|is_text) && ($pdescription|strlen) <= 1000 && ($puf|is_text)) {\n          error_type = \"inputerror\"\n          error = \"Confira os textos de preferencias.\"\n        }\n      \n        var $normalized_uf {\n          value = $puf|trim|to_upper\n        }\n      \n        precondition ($normalized_uf === \"\" || $ufs|some:$$ === $normalized_uf) {\n          error_type = \"inputerror\"\n          error = \"Confira a UF de interesse.\"\n        }\n      \n        var.update $safe {\n          value = $safe\n            |set:\"preferred_sex\":$sex\n            |set:\"preferred_city\":($pcity|trim)\n            |set:\"preferred_uf\":$normalized_uf\n            |set:\"description\":($pdescription|trim)\n        }\n      \n        var.update $updates {\n          value = $updates\n            |set:\"adopter_profile\":($owner.adopter_profile\n              |set:\"about_me\":$input.about_me\n              |set:\"adoption_preferences\":$safe\n            )\n        }\n      }\n    }\n  \n    db.patch user {\n      field_name = \"id\"\n      field_value = $auth.id\n      data = $updates\n    } as $saved\n  }\n\n  response = {data: {updated: true}}\n  history = 0\n}",
+    "status": "ok"
+  }
+}

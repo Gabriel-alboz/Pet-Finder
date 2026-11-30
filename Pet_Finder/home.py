@@ -1,9 +1,20 @@
 """Existing Home layout and authenticated section navigation for Pet Finder."""
 
 import reflex as rx
+import os
 
 from Pet_Finder.auth import LoginState
 from Pet_Finder.account_settings import account_settings
+from Pet_Finder.profile_view import profile_view
+from Pet_Finder.quiz import quiz_view
+from Pet_Finder.features import quiz_read_enabled, pet_management_read_enabled
+from Pet_Finder.features import profile_read_enabled
+from Pet_Finder.catalog import catalog_view
+from Pet_Finder.adoptions import adoptions_view
+from Pet_Finder.communication import CommunicationState, chats_view, notifications_view
+from Pet_Finder.pet_management import pet_management_view
+from Pet_Finder.organizations import organizations_view
+from Pet_Finder.dashboard import dashboard_view
 
 
 SECTIONS = {
@@ -13,6 +24,9 @@ SECTIONS = {
     "quiz": "Quiz de compatibilidade",
     "chats": "Chats",
     "account": "Configurações da conta",
+    "requests": "Solicitações",
+    "notifications": "Notificações",
+    "manage_pets": "Meus pets",
 }
 
 
@@ -28,6 +42,8 @@ class HomeState(rx.State):
         if section in SECTIONS:
             self.active_section = section
             self.mobile_menu_open = False
+            if section == "chats" and os.getenv("PETFINDER_COMMUNICATION_ENABLED", "") == "1":
+                return CommunicationState.poll_chat
 
     async def toggle_mobile_menu(self):
         auth = await self.get_state(LoginState)
@@ -38,6 +54,7 @@ class HomeState(rx.State):
 
 
 def _nav_item(section: str, icon: str) -> rx.Component:
+    from Pet_Finder.adoptions import AdoptionState
     return rx.button(
         rx.hstack(
             rx.icon(tag=icon, size=18),
@@ -46,7 +63,10 @@ def _nav_item(section: str, icon: str) -> rx.Component:
             align="center",
             spacing="3",
         ),
-        on_click=HomeState.open_section(section),
+        on_click=([HomeState.open_section(section), LoginState.load_account_profile]
+                  if section == "account" and profile_read_enabled() else
+                  [HomeState.open_section(section), AdoptionState.load(1)]
+                  if section == "requests" and os.getenv("PETFINDER_ADOPTIONS_ENABLED", "") == "1" else HomeState.open_section(section)),
         width="100%",
         justify_content="flex-start",
         padding="0.75rem 0.9rem",
@@ -100,7 +120,7 @@ def _account_footer() -> rx.Component:
         ),
         rx.button(
             rx.hstack(rx.icon(tag="log-out", size=17), rx.text("Sair"), spacing="2"),
-            on_click=LoginState.logout,
+            on_click=LoginState.logout_and_clear,
             width="100%",
             variant="soft",
             color="#5B21B6",
@@ -123,8 +143,11 @@ def _sidebar(*, mobile: bool = False) -> rx.Component:
             _nav_item("home", "house"),
             _nav_item("ongs", "building-2"),
             _nav_item("pets", "paw-print"),
-            _nav_item("quiz", "clipboard-list"),
+            *([rx.cond(LoginState.account_type == "ONG", _nav_item("manage_pets", "clipboard-list"))] if pet_management_read_enabled() else []),
+            rx.cond(LoginState.account_type == "ADOTANTE", _nav_item("quiz", "clipboard-list")),
             _nav_item("chats", "messages-square"),
+            *([_nav_item("requests", "clipboard-check")] if os.getenv("PETFINDER_ADOPTIONS_ENABLED", "") == "1" else []),
+            *([_nav_item("notifications", "bell")] if os.getenv("PETFINDER_COMMUNICATION_ENABLED", "") == "1" else []),
             _nav_item("account", "settings-2"),
             width="100%",
             align="stretch",
@@ -347,26 +370,27 @@ def _existing_section_content() -> rx.Component:
         _home_content(),
         rx.cond(
             HomeState.active_section == "pets",
-            rx.vstack(
-                _section_heading("Encontre seu novo melhor amigo", "Futuramente, encontre seu novo companheiro usando filtros de localização, espécie, porte e outras características. O quiz será opcional."),
-                _empty_state("Ainda não há catálogo conectado", "O projeto ainda não possui tabela nem endpoint confirmado para listar pets. Nenhum animal fictício será exibido.", "paw-print"),
+            (catalog_view(_section_heading) if os.getenv("PETFINDER_CATALOG_ENABLED", "") == "1" else rx.vstack(
+                _section_heading("Encontre seu novo melhor amigo", "A busca de animais está em validação. O quiz é opcional."),
+                _empty_state("Catálogo em validação", "A consulta de animais será liberada após a validação dos fluxos da aplicação.", "paw-print"),
                 width="100%", align="stretch", spacing="5",
-            ),
+            )),
             rx.cond(
                 HomeState.active_section == "ongs",
                 rx.vstack(
                     _section_heading("ONGs cadastradas", "Encontre organizações de adoção próximas de você. A pesquisa por estado e cidade está planejada."),
-                    _empty_state("A listagem de ONGs ainda não está disponível", "O Xano não possui um endpoint de organizações no snapshot local. Os dados institucionais serão exibidos quando houver um contrato confirmado.", "building-2"),
+                    _empty_state("A listagem de ONGs ainda não está disponível", "Os perfis públicos aparecerão após a ativação do diretório de organizações.", "building-2"),
                     width="100%", align="stretch", spacing="5",
                 ),
                 rx.cond(
                     HomeState.active_section == "quiz",
-                    rx.vstack(
+                    (quiz_view(_section_heading) if quiz_read_enabled() else rx.vstack(
                         _section_heading("Quiz de compatibilidade", "Descubra quais animais podem combinar com sua rotina e suas preferências."),
-                        _empty_state("O quiz ainda não está disponível", "Ainda não existem perguntas, regras de compatibilidade ou endpoints de persistência definidos para esta experiência.", "clipboard-list", "Voltar ao início"),
+                        _empty_state("Quiz em validação", "Você poderá explorar os animais sem responder ao quiz.", "clipboard-list", "Voltar ao início"),
                         width="100%", align="stretch", spacing="5",
-                    ),
-                    account_settings(_section_heading),
+                    )),
+                    (profile_view(_section_heading) if profile_read_enabled()
+                     else account_settings(_section_heading)),
                 ),
             ),
         ),
@@ -374,6 +398,31 @@ def _existing_section_content() -> rx.Component:
 
 
 def _section_content() -> rx.Component:
+    if os.getenv("PETFINDER_DASHBOARD_ENABLED", "") == "1":
+        return rx.cond(HomeState.active_section == "home", dashboard_view(_section_heading), _directory_section_content())
+    return _directory_section_content()
+
+
+def _directory_section_content() -> rx.Component:
+    if os.getenv("PETFINDER_ORGANIZATIONS_ENABLED", "") == "1":
+        return rx.cond(HomeState.active_section == "ongs", organizations_view(_section_heading), _management_section_content())
+    return _management_section_content()
+
+
+def _management_section_content() -> rx.Component:
+    if pet_management_read_enabled():
+        return rx.cond(HomeState.active_section == "manage_pets", pet_management_view(_section_heading), _domain_section_content())
+    return _domain_section_content()
+
+
+def _domain_section_content() -> rx.Component:
+    if os.getenv("PETFINDER_COMMUNICATION_ENABLED", "") == "1":
+        return rx.cond(HomeState.active_section == "chats", chats_view(_section_heading),
+                       rx.cond(HomeState.active_section == "notifications", notifications_view(_section_heading),
+                               rx.cond(HomeState.active_section == "requests", adoptions_view(_section_heading), _existing_section_content())))
+    if os.getenv("PETFINDER_ADOPTIONS_ENABLED", "") == "1":
+        return rx.cond(HomeState.active_section == "requests", adoptions_view(_section_heading),
+                       rx.cond(HomeState.active_section == "chats", _chats_content(), _existing_section_content()))
     return rx.cond(
         HomeState.active_section == "chats",
         _chats_content(),

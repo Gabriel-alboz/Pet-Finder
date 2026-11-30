@@ -1,5 +1,19 @@
 # Design
 
+## Adendo de validação local — Etapa 23.3.2.7
+
+A ferramenta manual será versionada em `scripts/`, com validação pura separada de
+HTTP. Preservar o script temporário anterior em `backups/local-validation/`.
+Somente o caminho exato `$.data.phone` recebe tratamento de telefone: texto vazio
+para legado ou 10/11 dígitos ASCII, conforme normalização do cadastro existente.
+Isso é um critério de teste, não uma alteração do schema ou garantia de titularidade
+do telefone. Todos os demais textos continuam sob busca conservadora de padrões
+CPF/CNPJ, sem depender de dígitos verificadores. Não criar exceção por nome de
+chave em outros níveis. Máscaras têm fullmatch próprio e allowlist é fechada em
+cada nível. Relatórios contêm somente categorias e caminhos seguros; chaves
+desconhecidas são ocultadas. Credenciais têm entrada sem eco; HTTP apenas em
+execução manual explícita, com duas chamadas por conta e sem persistir respostas.
+
 ## Context
 
 Ver proposal.md. Git inicial main/c33ecde, limpo. GETs Meta API em workspace 151970/v1 confirmaram user 897554, Authentication 434180/canonical yFqRLsBC e ausência de account/profile. Snapshot independente em backups/xano-definitions/20261030T230124178457Z-account-profile; manifesto com horário UTC, IDs, hashes e inventário. Definições user/login/me/signup coincidem após normalização de comentários e metadados. Nenhum registro foi consultado.
